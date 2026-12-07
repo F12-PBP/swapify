@@ -54,7 +54,7 @@ class ClothingAPITest(TestCase):
     def test_my_clothing_requires_login_and_only_returns_owner_items(self):
         self.assertEqual(
             self.client.get(self.my_list_url).status_code,
-            status.HTTP_403_FORBIDDEN,
+            status.HTTP_401_UNAUTHORIZED,
         )
         self.client.force_authenticate(self.owner)
         response = self.client.get(self.my_list_url)
@@ -68,7 +68,7 @@ class ClothingAPITest(TestCase):
     def test_create_requires_login_and_image(self):
         self.assertEqual(
             self.client.post(self.list_url, {}, format="json").status_code,
-            status.HTTP_403_FORBIDDEN,
+            status.HTTP_401_UNAUTHORIZED,
         )
         self.client.force_authenticate(self.owner)
         response = self.client.post(

@@ -19,6 +19,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.transaction.models import Transaction
+from apps.user_profile.authentication import TokenOrCookieAuthentication
 
 from .models import Review
 from .serializers import (
@@ -30,7 +31,7 @@ from .services import submit_review
 
 
 class UserReviewListAPIView(APIView):
-    authentication_classes = [SessionAuthentication]
+    authentication_classes = [TokenOrCookieAuthentication, SessionAuthentication]
     permission_classes = [AllowAny]
 
     def get(self, request, username):
@@ -50,7 +51,7 @@ class UserReviewListAPIView(APIView):
 
 
 class ReviewCreateAPIView(APIView):
-    authentication_classes = [SessionAuthentication]
+    authentication_classes = [TokenOrCookieAuthentication, SessionAuthentication]
     permission_classes = [IsAuthenticated]
 
     def get_transaction(self, request, transaction_id):

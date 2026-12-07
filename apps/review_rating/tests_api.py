@@ -81,5 +81,5 @@ class ReviewAPITest(ReviewTestData, APITestCase):
     def test_anonymous_user_cannot_submit(self):
         self.assertEqual(
             self.client.post(self.api_url, {"rating": 5}, format="json").status_code,
-            403,
+            401,
         )

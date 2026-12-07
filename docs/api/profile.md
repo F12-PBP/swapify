@@ -1,17 +1,22 @@
 # Profile API
 
-All paths use `/api/v1/`. The API uses Django session cookies and CSRF protection.
-Call `GET auth/csrf/`, retain cookies, and send the latest `csrftoken` in
-`X-CSRFToken` on every POST, PUT, PATCH, or DELETE. Login and registration
-rotate the CSRF token; retain updated cookies from their responses. Use HTTPS
-outside local development.
+All paths use `/api/v1/` and require HTTPS outside local development.
+Run `python manage.py migrate` before enabling token authentication.
+Login and registration require a CSRF cookie and header: first call
+`GET auth/csrf/`, then send `csrftoken` as `X-CSRFToken`. Both responses
+include a `token` field. Native clients store it securely and send
+`Authorization: Token <token>` on authenticated requests. Browser clients use
+the HttpOnly `swapify_token` cookie and must send a CSRF header on writes.
+Existing Django session clients remain supported. Logout revokes the token;
+DRF uses one token per user, so logout invalidates other token clients too.
+Tokens do not expire automatically.
 
 | Method | Path | Description |
 | --- | --- | --- |
 | GET | `auth/csrf/` | Set a CSRF cookie. |
 | POST | `auth/register/` | Register with `username`, `name`, `password1`, `password2`, and `community_agreement`; logs the user in. |
 | POST | `auth/login/` | Log in using `username` and `password`. |
-| POST | `auth/logout/` | End the current session. |
+| POST | `auth/logout/` | Revoke the token and end the current session. |
 | GET, PATCH | `profile/me/` | Read or update `display_name`, `bio`, and `preferences`. |
 | GET | `profiles/{username}/` | Read an active user's public profile. |
 | POST | `profile/me/photo/` | Upload `new_profile_picture` as multipart form data. |

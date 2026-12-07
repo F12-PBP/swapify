@@ -7,6 +7,8 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.user_profile.authentication import TokenOrCookieAuthentication
+
 from .forms import DiscoveryFilterForm
 from .models import Clothing
 from .selectors import (
@@ -29,7 +31,7 @@ def paginated_response(request, queryset):
 
 
 class ClothingListCreateAPIView(APIView):
-    authentication_classes = [SessionAuthentication]
+    authentication_classes = [TokenOrCookieAuthentication, SessionAuthentication]
 
     def get_permissions(self):
         return [IsAuthenticated() if self.request.method == "POST" else AllowAny()]
@@ -56,7 +58,7 @@ class ClothingListCreateAPIView(APIView):
 
 
 class MyClothingListAPIView(APIView):
-    authentication_classes = [SessionAuthentication]
+    authentication_classes = [TokenOrCookieAuthentication, SessionAuthentication]
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
@@ -70,7 +72,7 @@ class MyClothingListAPIView(APIView):
 
 
 class ClothingDetailAPIView(APIView):
-    authentication_classes = [SessionAuthentication]
+    authentication_classes = [TokenOrCookieAuthentication, SessionAuthentication]
 
     def get_permissions(self):
         return [AllowAny() if self.request.method == "GET" else IsAuthenticated()]

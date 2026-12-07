@@ -6,6 +6,8 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.user_profile.authentication import TokenOrCookieAuthentication
+
 from . import services
 from .models import ChatRoom
 from .queries import (
@@ -22,7 +24,7 @@ from .serializers import (
 
 
 class ChatRoomListAPIView(APIView):
-    authentication_classes = [SessionAuthentication]
+    authentication_classes = [TokenOrCookieAuthentication, SessionAuthentication]
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
@@ -36,7 +38,7 @@ class ChatRoomListAPIView(APIView):
 
 
 class ChatRoomMessagesAPIView(APIView):
-    authentication_classes = [SessionAuthentication]
+    authentication_classes = [TokenOrCookieAuthentication, SessionAuthentication]
     permission_classes = [IsAuthenticated]
 
     def get_room(self, request, room_id):
@@ -114,7 +116,7 @@ class ChatRoomMessagesAPIView(APIView):
 
 
 class ChatRoomMarkReadAPIView(APIView):
-    authentication_classes = [SessionAuthentication]
+    authentication_classes = [TokenOrCookieAuthentication, SessionAuthentication]
     permission_classes = [IsAuthenticated]
 
     def post(self, request, room_id):
