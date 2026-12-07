@@ -25,7 +25,7 @@ class ProfileAPITest(APITestCase):
 
     def test_my_profile_requires_login(self):
         response = self.client.get(self.my_profile_url)
-        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
 
     def test_user_can_update_own_profile(self):
         self.client.force_authenticate(user=self.user)
@@ -283,3 +283,63 @@ class ProfileWorkflowAPITest(APITestCase):
         self.assertEqual(response.status_code, 400)
         self.user.profile.refresh_from_db()
         self.assertFalse(self.user.profile.profile_picture)
+
+
+class TokenAuthenticationAPITest(APITestCase):
+    def setUp(self):
+        self.user = get_user_model().objects.create_user(
+            username="tokenuser", password="test-password-123"
+        )
+        self.client = APIClient(enforce_csrf_checks=True)
+        self.client.get(reverse("user_profile_api:csrf"))
+        csrf = self.client.cookies["csrftoken"].value
+        response = self.client.post(
+            reverse("user_profile_api:login"),
+            {"username": "tokenuser", "password": "test-password-123"},
+            format="json",
+            HTTP_X_CSRFTOKEN=csrf,
+        )
+        self.assertEqual(response.status_code, 200)
+        self.token = response.data["token"]
+        self.assertTrue(response.cookies["swapify_token"]["httponly"])
+
+    def test_header_token_works_without_cookies_or_csrf_and_logout_revokes_it(self):
+        native = APIClient(enforce_csrf_checks=True)
+        native.credentials(HTTP_AUTHORIZATION=f"Token {self.token}")
+        url = reverse("user_profile_api:my-profile")
+        self.assertEqual(native.get(url).status_code, 200)
+        self.assertEqual(
+            native.patch(url, {"bio": "Hello"}, format="json").status_code, 200
+        )
+        self.assertEqual(
+            native.post(reverse("user_profile_api:logout")).status_code, 200
+        )
+        self.assertEqual(native.get(url).status_code, 401)
+
+    def test_cookie_token_requires_csrf_for_writes(self):
+        browser = APIClient(enforce_csrf_checks=True)
+        browser.cookies["swapify_token"] = self.token
+        url = reverse("user_profile_api:my-profile")
+        self.assertEqual(browser.get(url).status_code, 200)
+        self.assertEqual(
+            browser.patch(url, {"bio": "Hello"}, format="json").status_code, 403
+        )
+        browser.get(reverse("user_profile_api:csrf"))
+        csrf = browser.cookies["csrftoken"].value
+        self.assertEqual(
+            browser.patch(
+                url, {"bio": "Hello"}, format="json", HTTP_X_CSRFTOKEN=csrf
+            ).status_code,
+            200,
+        )
+
+    def test_invalid_cookie_does_not_prevent_login(self):
+        self.client.cookies["swapify_token"] = "invalid"
+        csrf = self.client.cookies["csrftoken"].value
+        response = self.client.post(
+            reverse("user_profile_api:login"),
+            {"username": "tokenuser", "password": "test-password-123"},
+            format="json",
+            HTTP_X_CSRFTOKEN=csrf,
+        )
+        self.assertEqual(response.status_code, 200)

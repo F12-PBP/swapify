@@ -71,6 +71,7 @@ INSTALLED_APPS = [
     "apps.review_rating.apps.ReviewRatingConfig",
     "lucide",
     "rest_framework",
+    "rest_framework.authtoken",
 ]
 
 if DEBUG:

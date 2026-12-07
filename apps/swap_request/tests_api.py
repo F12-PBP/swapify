@@ -38,7 +38,7 @@ class SwapRequestAPITestCase(APITestCase):
 class SwapRequestListAPITests(SwapRequestAPITestCase):
     def test_list_requires_authentication(self):
         response = self.client.get(self.url("list"))
-        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
 
     def test_list_shows_requests_for_both_participants(self):
         for user, role, actions in (
@@ -121,7 +121,7 @@ class SwapRequestCreateAPITests(SwapRequestAPITestCase):
 
     def test_create_requires_authentication(self):
         response = self.client.post(self.url("list"), {}, format="json")
-        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
 
     def test_unknown_clothing_is_rejected(self):
         response = self.create(
@@ -209,4 +209,4 @@ class SwapRequestActionAPITests(SwapRequestAPITestCase):
 
     def test_actions_require_authentication(self):
         response = self.client.post(self.url("accept", self.swap.pk))
-        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)

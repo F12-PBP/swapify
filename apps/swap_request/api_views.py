@@ -11,6 +11,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.clothing_catalog.models import Clothing
+from apps.user_profile.authentication import TokenOrCookieAuthentication
 
 from .forms import SwapRequestFilterForm
 from .models import SwapRequest
@@ -37,7 +38,7 @@ def serialized_swap_request(request, pk):
 
 
 class SwapRequestListCreateAPIView(APIView):
-    authentication_classes = [SessionAuthentication]
+    authentication_classes = [TokenOrCookieAuthentication, SessionAuthentication]
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
@@ -99,7 +100,7 @@ class SwapRequestListCreateAPIView(APIView):
 
 
 class SwapRequestDetailAPIView(APIView):
-    authentication_classes = [SessionAuthentication]
+    authentication_classes = [TokenOrCookieAuthentication, SessionAuthentication]
     permission_classes = [IsAuthenticated]
 
     def get(self, request, pk):
@@ -112,7 +113,7 @@ class SwapRequestDetailAPIView(APIView):
 
 
 class SwapRequestActionAPIView(APIView):
-    authentication_classes = [SessionAuthentication]
+    authentication_classes = [TokenOrCookieAuthentication, SessionAuthentication]
     permission_classes = [IsAuthenticated]
     new_status = None
     success_message = ""

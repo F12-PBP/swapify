@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib.auth import authenticate, login, logout
 from django.core import signing
 from django.db import transaction
@@ -6,9 +7,12 @@ from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_protect, ensure_csrf_cookie
 from rest_framework import status
 from rest_framework.authentication import SessionAuthentication
+from rest_framework.authtoken.models import Token
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
+
+from apps.user_profile.authentication import TokenOrCookieAuthentication
 
 from .forms import (
     LocationCoordinatesForm,
@@ -25,9 +29,21 @@ from .serializers import ProfileSerializer
 from .services import ProfilePhotoUploadError, upload_profile_picture
 
 
+def set_token_cookie(response, token):
+    response.set_cookie(
+        "swapify_token",
+        token,
+        httponly=True,
+        secure=settings.SESSION_COOKIE_SECURE or not settings.DEBUG,
+        samesite="Lax",
+        max_age=30 * 24 * 60 * 60,
+    )
+    return response
+
+
 @method_decorator(ensure_csrf_cookie, name="dispatch")
 class CsrfTokenAPIView(APIView):
-    authentication_classes = [SessionAuthentication]
+    authentication_classes = []
     permission_classes = [AllowAny]
 
     def get(self, request):
@@ -36,7 +52,7 @@ class CsrfTokenAPIView(APIView):
 
 @method_decorator(csrf_protect, name="dispatch")
 class LoginAPIView(APIView):
-    authentication_classes = [SessionAuthentication]
+    authentication_classes = []
     permission_classes = [AllowAny]
 
     def post(self, request):
@@ -63,8 +79,10 @@ class LoginAPIView(APIView):
 
         login(request, user)
 
-        return Response(
+        token, _ = Token.objects.get_or_create(user=user)
+        response = Response(
             {
+                "token": token.key,
                 "detail": "Login successful.",
                 "user": {
                     "id": user.pk,
@@ -72,23 +90,27 @@ class LoginAPIView(APIView):
                 },
             }
         )
+        return set_token_cookie(response, token.key)
 
 
 class LogoutAPIView(APIView):
-    authentication_classes = [SessionAuthentication]
+    authentication_classes = [TokenOrCookieAuthentication, SessionAuthentication]
     permission_classes = [IsAuthenticated]
 
     def post(self, request):
+        if isinstance(request.auth, Token):
+            request.auth.delete()
         logout(request)
-
-        return Response(
+        response = Response(
             {"detail": "Logout successful."},
             status=status.HTTP_200_OK,
         )
+        response.delete_cookie("swapify_token", samesite="Lax")
+        return response
 
 
 class MyProfileAPIView(APIView):
-    authentication_classes = [SessionAuthentication]
+    authentication_classes = [TokenOrCookieAuthentication, SessionAuthentication]
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
@@ -113,7 +135,7 @@ class MyProfileAPIView(APIView):
 
 
 class PublicProfileAPIView(APIView):
-    authentication_classes = [SessionAuthentication]
+    authentication_classes = [TokenOrCookieAuthentication, SessionAuthentication]
     permission_classes = [AllowAny]
 
     def get(self, request, username):
@@ -133,7 +155,7 @@ class PublicProfileAPIView(APIView):
 
 @method_decorator(csrf_protect, name="dispatch")
 class RegisterAPIView(APIView):
-    authentication_classes = [SessionAuthentication]
+    authentication_classes = []
     permission_classes = [AllowAny]
 
     def post(self, request):
@@ -145,13 +167,16 @@ class RegisterAPIView(APIView):
             user.profile.display_name = form.cleaned_data["name"]
             user.profile.save(update_fields=["display_name"])
             login(request, user)
-        return Response(
-            ProfileSerializer(user.profile).data, status=status.HTTP_201_CREATED
+        token, _ = Token.objects.get_or_create(user=user)
+        data = dict(ProfileSerializer(user.profile).data)
+        data["token"] = token.key
+        return set_token_cookie(
+            Response(data, status=status.HTTP_201_CREATED), token.key
         )
 
 
 class ProfilePhotoAPIView(APIView):
-    authentication_classes = [SessionAuthentication]
+    authentication_classes = [TokenOrCookieAuthentication, SessionAuthentication]
     permission_classes = [IsAuthenticated]
 
     def post(self, request):
@@ -171,7 +196,7 @@ class ProfilePhotoAPIView(APIView):
 
 
 class LocationResolveAPIView(APIView):
-    authentication_classes = [SessionAuthentication]
+    authentication_classes = [TokenOrCookieAuthentication, SessionAuthentication]
     permission_classes = [IsAuthenticated]
 
     def post(self, request):
@@ -202,7 +227,7 @@ class LocationResolveAPIView(APIView):
 
 
 class ProfileLocationAPIView(APIView):
-    authentication_classes = [SessionAuthentication]
+    authentication_classes = [TokenOrCookieAuthentication, SessionAuthentication]
     permission_classes = [IsAuthenticated]
 
     def put(self, request):
@@ -216,7 +241,7 @@ class ProfileLocationAPIView(APIView):
 
 
 class OnboardingAPIView(APIView):
-    authentication_classes = [SessionAuthentication]
+    authentication_classes = [TokenOrCookieAuthentication, SessionAuthentication]
     permission_classes = [IsAuthenticated]
 
     def post(self, request, step):
