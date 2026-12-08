@@ -1,4 +1,4 @@
-from django.urls import path
+from django.urls import include, path
 
 from . import views
 
@@ -36,4 +36,5 @@ urlpatterns = [
         views.ResiUnvalidatetView.as_view(),
         name="unvalidate_resi",
     ),
+    path("api/", include("apps.transaction.api_urls")),
 ]
