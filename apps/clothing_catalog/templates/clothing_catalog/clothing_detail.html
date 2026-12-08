@@ -3,9 +3,16 @@
 {% block title %}{{ clothing.name }} | Swapify{% endblock %}
 {% block content %}
 <article class="mt-2 flex flex-col items-start gap-8 lg:mt-4 lg:flex-row lg:gap-[60px]">
-  <figure class="flex aspect-square w-full shrink-0 items-center justify-center overflow-hidden rounded-[20px] bg-neutral-30 lg:aspect-[544/560] lg:w-[43%]">
-    {% if clothing.image_url %}<img src="{{ clothing.image_url }}" alt="{{ clothing.name }}" width="800" height="824" class="size-full object-cover">{% else %}<span class="font-display text-h5 text-neutral-70">A new chapter awaits</span>{% endif %}
-  </figure>
+  <div class="flex w-full shrink-0 flex-col gap-2 lg:w-[43%]">
+    <figure class="flex aspect-square w-full items-center justify-center overflow-hidden rounded-[20px] bg-neutral-30 lg:aspect-[544/560]">
+      {% if clothing.image_url %}<img src="{{ clothing.image_url }}" alt="{{ clothing.name }}" width="800" height="824" class="size-full object-cover">{% else %}<span class="font-display text-h5 text-neutral-70">A new chapter awaits</span>{% endif %}
+    </figure>
+    {% if clothing.additional_images.all %}
+      <div class="flex gap-2" aria-label="More photos of {{ clothing.name }}">
+        {% for photo in clothing.additional_images.all %}<img src="{{ photo.image.url }}" alt="{{ clothing.name }} photo {{ forloop.counter|add:1 }}" width="72" height="72" loading="lazy" class="size-[72px] rounded-lg object-cover">{% endfor %}
+      </div>
+    {% endif %}
+  </div>
   <div class="flex min-w-0 flex-1 flex-col gap-8">
     <div class="flex flex-col gap-5">
       <div class="flex flex-wrap items-center gap-3">
