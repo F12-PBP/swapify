@@ -100,3 +100,22 @@ class Clothing(models.Model):
         if self.legacy_image:
             return self.legacy_image.url
         return ""
+
+    @property
+    def image_urls(self):
+        urls = [self.image_url] if self.image_url else []
+        urls.extend(photo.image.url for photo in self.additional_images.all())
+        return urls
+
+
+class ClothingImage(models.Model):
+    clothing = models.ForeignKey(
+        Clothing,
+        on_delete=models.CASCADE,
+        related_name="additional_images",
+    )
+    image = CloudinaryField("image")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["created_at", "pk"]

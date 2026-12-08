@@ -13,19 +13,21 @@ window.MarketplacePages.register((scope) => {
   scope.cleanup(() => { if (previewUrl) URL.revokeObjectURL(previewUrl); });
 
   const showPhoto = () => {
-    const file = input.files[0];
+    const files = [...input.files];
     input.setCustomValidity('');
-    if (!file) return;
-    const valid = ['image/jpeg', 'image/png', 'image/webp'].includes(file.type) && file.size <= 5 * 1024 * 1024;
+    if (!files.length) return;
+    const valid = files.length <= 3 && files.every((file) =>
+      ['image/jpeg', 'image/png', 'image/webp'].includes(file.type) && file.size <= 5 * 1024 * 1024
+    );
     if (!valid) {
-      const message = 'Choose a JPG, PNG, or WebP image up to 5 MB.';
+      const message = 'Choose up to 3 JPG, PNG, or WebP photos, each up to 5 MB.';
       input.setCustomValidity(message);
       status.textContent = message;
       input.reportValidity();
       return;
     }
     if (previewUrl) URL.revokeObjectURL(previewUrl);
-    previewUrl = URL.createObjectURL(file);
+    previewUrl = URL.createObjectURL(files[0]);
     preview.src = previewUrl;
     preview.hidden = false;
     prompt.hidden = true;
@@ -35,8 +37,8 @@ window.MarketplacePages.register((scope) => {
   scope.on(drop, 'dragover', (event) => event.preventDefault());
   scope.on(drop, 'drop', (event) => {
     event.preventDefault();
-    if (event.dataTransfer.files.length !== 1) {
-      status.textContent = 'Choose one photo for this piece.';
+    if (event.dataTransfer.files.length > 3) {
+      status.textContent = 'Choose up to 3 photos for this piece.';
       return;
     }
     input.files = event.dataTransfer.files;
