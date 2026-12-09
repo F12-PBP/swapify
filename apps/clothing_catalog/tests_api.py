@@ -51,6 +51,22 @@ class ClothingAPITest(TestCase):
         self.assertEqual(detail.status_code, status.HTTP_200_OK)
         self.assertEqual(detail.data["name"], self.clothing.name)
 
+    def test_public_member_clothing_is_scoped_and_paginated(self):
+        url = reverse(
+            "clothing_catalog_api:member-clothing", args=[self.owner.username]
+        )
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            [item["owner"] for item in response.data["results"]], [self.owner.username]
+        )
+        self.assertEqual(
+            self.client.get(
+                reverse("clothing_catalog_api:member-clothing", args=["missing-user"])
+            ).status_code,
+            404,
+        )
+
     def test_my_clothing_requires_login_and_only_returns_owner_items(self):
         self.assertEqual(
             self.client.get(self.my_list_url).status_code,

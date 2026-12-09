@@ -1,6 +1,7 @@
 from django.contrib.auth import authenticate, login, logout
 from django.core import signing
 from django.db import transaction
+from django.db.models import Q
 from django.shortcuts import get_object_or_404
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_protect, ensure_csrf_cookie
@@ -128,7 +129,19 @@ class PublicProfileAPIView(APIView):
             context={"request": request},
         )
 
-        return Response(serializer.data)
+        from apps.clothing_catalog.models import Clothing
+        from apps.transaction.models import Transaction
+
+        data = dict(serializer.data)
+        data["listed_count"] = Clothing.objects.filter(
+            owner=profile.user, status=Clothing.Status.AVAILABLE
+        ).count()
+        data["completed_swaps"] = Transaction.objects.filter(
+            Q(swap_request__requester=profile.user)
+            | Q(swap_request__requested_clothing__owner=profile.user),
+            status=Transaction.Status.COMPLETED,
+        ).count()
+        return Response(data)
 
 
 @method_decorator(csrf_protect, name="dispatch")
