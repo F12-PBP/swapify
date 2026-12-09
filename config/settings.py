@@ -42,7 +42,7 @@ if not SECRET_KEY:
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.getenv("DEBUG", "False").lower() == "true"
 
-ALLOWED_HOSTS = ["localhost", "127.0.0.1", "muh-alfi-swapify.pws.cs.ui.ac.id"]
+ALLOWED_HOSTS = ["localhost", "127.0.0.1", "muh-alfi-swapify.pws.cs.ui.ac.id", "f12-pbp.github.io/swapify-mobile/"]
 PRODUCTION = os.getenv("PRODUCTION", "False").lower() == "true"
 
 CSRF_TRUSTED_ORIGINS = [
