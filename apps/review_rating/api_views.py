@@ -49,6 +49,17 @@ class UserReviewListAPIView(APIView):
         return Response(serializer.data)
 
 
+class MyGivenReviewsAPIView(APIView):
+    authentication_classes = [SessionAuthentication]
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        reviews = Review.objects.filter(author=request.user).select_related(
+            "author", "recipient", "transaction"
+        )
+        return Response(ReviewSerializer(reviews, many=True).data)
+
+
 class ReviewCreateAPIView(APIView):
     authentication_classes = [SessionAuthentication]
     permission_classes = [IsAuthenticated]

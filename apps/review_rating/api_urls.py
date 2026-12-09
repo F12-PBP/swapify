@@ -1,10 +1,11 @@
 from django.urls import path
 
-from .api_views import ReviewCreateAPIView, UserReviewListAPIView
+from .api_views import MyGivenReviewsAPIView, ReviewCreateAPIView, UserReviewListAPIView
 
 app_name = "review_rating_api"
 
 urlpatterns = [
+    path("reviews/given/", MyGivenReviewsAPIView.as_view(), name="given-reviews"),
     path(
         "profiles/<str:username>/reviews/",
         UserReviewListAPIView.as_view(),

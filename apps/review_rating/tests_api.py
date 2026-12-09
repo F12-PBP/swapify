@@ -24,6 +24,17 @@ class ReviewAPITest(ReviewTestData, APITestCase):
         self.assertEqual(response.data["recipient"], self.owner.username)
         self.assertEqual(Review.objects.count(), 1)
 
+    def test_given_reviews_only_contains_current_authors_reviews(self):
+        self.submit()
+        url = reverse("review_rating_api:given-reviews")
+        self.assertEqual(self.client.get(url).status_code, 403)
+        self.client.force_authenticate(user=self.requester)
+        response = self.client.get(url)
+        self.assertEqual(len(response.data), 1)
+        self.assertEqual(response.data[0]["recipient"], self.owner.username)
+        self.client.force_authenticate(user=self.outsider)
+        self.assertEqual(self.client.get(url).data, [])
+
     def test_invalid_rating_is_rejected(self):
         self.client.force_authenticate(user=self.requester)
         response = self.client.post(self.api_url, {"rating": 6}, format="json")
