@@ -42,7 +42,12 @@ if not SECRET_KEY:
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.getenv("DEBUG", "False").lower() == "true"
 
-ALLOWED_HOSTS = ["localhost", "127.0.0.1", "muh-alfi-swapify.pws.cs.ui.ac.id", "f12-pbp.github.io/swapify-mobile/"]
+ALLOWED_HOSTS = [
+    "localhost",
+    "127.0.0.1",
+    "muh-alfi-swapify.pws.cs.ui.ac.id",
+    "f12-pbp.github.io",
+]
 PRODUCTION = os.getenv("PRODUCTION", "False").lower() == "true"
 
 CSRF_TRUSTED_ORIGINS = [
@@ -72,6 +77,7 @@ INSTALLED_APPS = [
     "lucide",
     "rest_framework",
     "rest_framework.authtoken",
+    "corsheaders",
 ]
 
 if DEBUG:
@@ -88,6 +94,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "corsheaders.middleware.CorsMiddleware",
 ]
 
 if DEBUG:
