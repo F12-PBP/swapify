@@ -3,6 +3,7 @@ from django.db import transaction
 from django.db.models import Q
 from django.shortcuts import get_object_or_404
 from rest_framework import generics
+from rest_framework.authentication import SessionAuthentication
 from rest_framework.exceptions import (
     PermissionDenied,
 )
@@ -14,6 +15,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.swap_request.models import SwapRequest
+from apps.user_profile.authentication import TokenOrCookieAuthentication
 
 from .models import Transaction
 from .serializers import (
@@ -30,6 +32,7 @@ from .services import (
 
 
 class TransactionParticipantMixin:
+    authentication_classes = [TokenOrCookieAuthentication, SessionAuthentication]
     permission_classes = [IsAuthenticated]
     lookup_url_kwarg = "transaction_id"
 

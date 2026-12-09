@@ -808,6 +808,17 @@ class TransactionAPITestCase(APITestCase):
             http_status.HTTP_404_NOT_FOUND,
         )
 
+    def test_token_authentication_respects_transaction_participation(self):
+        from rest_framework.authtoken.models import Token
+
+        participant_token = Token.objects.create(user=self.requester)
+        self.client.credentials(HTTP_AUTHORIZATION=f"Token {participant_token.key}")
+        self.assertEqual(self.client.get(self.detail_url).status_code, 200)
+
+        outsider_token = Token.objects.create(user=self.outsider)
+        self.client.credentials(HTTP_AUTHORIZATION=f"Token {outsider_token.key}")
+        self.assertEqual(self.client.get(self.detail_url).status_code, 404)
+
     # --- Detail Endpoint ---
 
     def test_detail_view_returns_participant_specific_fields(self):
