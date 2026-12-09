@@ -44,6 +44,19 @@ class DiscoveryFilterForm(forms.Form):
     )
 
 
+class MultipleImageInput(forms.ClearableFileInput):
+    allow_multiple_selected = True
+
+
+class MultipleImageField(forms.ImageField):
+    widget = MultipleImageInput
+
+    def clean(self, data, initial=None):
+        if not isinstance(data, (list, tuple)):
+            data = [] if data in (None, "") else [data]
+        return [super(MultipleImageField, self).clean(image, initial) for image in data]
+
+
 class ClothingForm(forms.ModelForm):
     exchange_methods = forms.MultipleChoiceField(
         choices=[("meetup", "Meet nearby"), ("delivery", "Send a package")],
@@ -64,7 +77,25 @@ class ClothingForm(forms.ModelForm):
                 for value, label in self.fields[name].choices
             ]
         current_form = not self.is_bound or self.data.get("wardrobe_form") == "1"
-        self.fields["new_image"].required = current_form and not self.instance.image_url
+        self.fields["new_images"].required = (
+            current_form and not self.instance.image_url
+        )
+
+    def clean(self):
+        cleaned_data = super().clean()
+        images = cleaned_data.get("new_images", [])
+        legacy_image = cleaned_data.get("new_image")
+        if legacy_image:
+            images = [legacy_image, *images]
+        cleaned_data["new_images"] = images
+        existing_count = len(self.instance.image_urls) if self.instance.pk else 0
+        if existing_count + len(images) > 3:
+            self.add_error("new_images", "Choose up to 3 photos per item.")
+        if not self.instance.pk and not images:
+            message = "At least one photo is required."
+            self.add_error("new_images", message)
+            self.add_error("new_image", message)
+        return cleaned_data
 
     def clean_exchange_methods(self):
         methods = self.cleaned_data["exchange_methods"]
@@ -76,17 +107,20 @@ class ClothingForm(forms.ModelForm):
 
     new_image = forms.ImageField(
         required=False,
-        label="Clothing photo",
-        help_text=(
-            "JPG, PNG, or WebP, up to 5 MB. Leave blank to keep the current photo."
-        ),
         validators=[validate_uploaded_image],
-        widget=forms.FileInput(
+    )
+    new_images = MultipleImageField(
+        required=False,
+        label="Clothing photos",
+        validators=[validate_uploaded_image],
+        help_text="Choose up to 3 JPG, PNG, or WebP photos, up to 5 MB each.",
+        widget=MultipleImageInput(
             attrs={
                 "class": "peer sr-only",
                 "data-clothing-photo": "",
                 "aria-describedby": "photo-help",
                 "accept": "image/jpeg,image/png,image/webp",
+                "multiple": True,
             }
         ),
     )
@@ -97,6 +131,7 @@ class ClothingForm(forms.ModelForm):
             "name",
             "description",
             "new_image",
+            "new_images",
             "type",
             "size",
             "condition",

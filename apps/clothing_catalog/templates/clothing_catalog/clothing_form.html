@@ -20,14 +20,14 @@
     {% if form.non_field_errors %}<div role="alert" class="swap-field-error">{{ form.non_field_errors }}</div>{% endif %}
     <div class="flex min-w-0 flex-1 flex-col gap-8">
       <div class="flex flex-col gap-2">
-        <label for="{{ form.new_image.id_for_label }}" class="swap-field-label">Add your piece’s best picture{% if form.new_image.field.required %}<span class="text-red-base" aria-hidden="true"> *</span>{% endif %}</label>
-        {{ form.new_image }}
-        <label for="{{ form.new_image.id_for_label }}" class="flex h-[170px] cursor-pointer flex-col items-center justify-center gap-3 overflow-hidden rounded-2xl border border-dashed border-neutral-60 bg-neutral-30 p-3 text-b7 text-neutral-70 shadow-sm peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-primary-base" data-photo-drop>
+        <label for="{{ form.new_images.id_for_label }}" class="swap-field-label">Add your piece’s best picture{% if form.new_images.field.required %}<span class="text-red-base" aria-hidden="true"> *</span>{% endif %}</label>
+        {{ form.new_images }}
+        <label for="{{ form.new_images.id_for_label }}" class="flex h-[170px] cursor-pointer flex-col items-center justify-center gap-3 overflow-hidden rounded-2xl border border-dashed border-neutral-60 bg-neutral-30 p-3 text-b7 text-neutral-70 shadow-sm peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-primary-base" data-photo-drop>
           <img {% if clothing.image_url %}src="{{ clothing.image_url }}"{% else %}hidden{% endif %} alt="Clothing photo preview" class="h-full max-w-full rounded-lg object-contain" data-photo-preview>
           <span class="flex flex-col items-center gap-3" data-photo-prompt {% if clothing.image_url %}hidden{% endif %}>{% lucide "upload" size=20 %}<span>Choose a file or drop it here</span></span>
         </label>
-        <p class="text-b9 text-neutral-70" id="photo-help" data-photo-status aria-live="polite">JPG, PNG, or WebP, up to 5 MB.{% if clothing.image_url %} Choose a file to replace the current photo.{% endif %}</p>
-        {% for error in form.new_image.errors %}<p class="swap-field-error" role="alert">{{ error }}</p>{% endfor %}
+        <p class="text-b9 text-neutral-70" id="photo-help" data-photo-status aria-live="polite">Choose up to 3 JPG, PNG, or WebP photos, up to 5 MB each.{% if clothing.image_url %} Existing photos will be kept.{% endif %}</p>
+        {% for error in form.new_images.errors %}<p class="swap-field-error" role="alert">{{ error }}</p>{% endfor %}
       </div>
       {% include "user_profile/auth/field.html" with field=form.name label="Name the piece" %}
       <div class="flex min-w-0 flex-col gap-6 sm:flex-row sm:gap-8">
