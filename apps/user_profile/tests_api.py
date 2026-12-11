@@ -201,6 +201,16 @@ class ProfileWorkflowAPITest(APITestCase):
         )
         self.assertEqual(response.status_code, 404)
 
+    def test_public_profile_returns_counts_without_coordinates(self):
+        response = self.client.get(
+            reverse("user_profile_api:public-profile", args=[self.user.username])
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["listed_count"], 0)
+        self.assertEqual(response.data["completed_swaps"], 0)
+        self.assertNotIn("latitude", response.data)
+        self.assertNotIn("longitude", response.data)
+
     @patch("apps.user_profile.api_views.reverse_geocode")
     def test_resolve_and_save_signed_location(self, lookup):
         lookup.return_value = {
